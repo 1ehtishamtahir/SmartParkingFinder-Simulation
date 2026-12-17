@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Parking Finder — Live Simulation</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">P</div>
+        <div>
+          <h1>Smart Parking Finder</h1>
+          <p class="subtitle">Real-time IoT Sensor &amp; Autonomous Routing Simulation</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="control-group" role="group" aria-label="Playback controls">
+          <button id="btn-play-pause" class="btn btn-primary" type="button">Pause</button>
+          <button id="btn-reset" class="btn btn-ghost" type="button">Reset</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Simulation speed">
+          <span class="control-label">Speed</span>
+          <button class="btn btn-chip speed-btn" data-speed="0.5" type="button">0.5×</button>
+          <button class="btn btn-chip speed-btn active" data-speed="1" type="button">1×</button>
+          <button class="btn btn-chip speed-btn" data-speed="2" type="button">2×</button>
+          <button class="btn btn-chip speed-btn" data-speed="4" type="button">4×</button>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="select-mode">Algorithm</label>
+          <select id="select-mode" class="select-input">
+            <option value="smart-heuristic">A* + Multi-Factor Heuristic</option>
+            <option value="smart-nearest">A* + Nearest Entrance</option>
+            <option value="smart-balanced">A* + Zone Balanced</option>
+            <option value="blind-cruise">Unassisted: Blind Cruise</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="select-heuristic">A* Heuristic</label>
+          <select id="select-heuristic" class="select-input">
+            <option value="manhattan">Manhattan (L1)</option>
+            <option value="euclidean">Euclidean (L2)</option>
+            <option value="dijkstra">Dijkstra (h = 0)</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left: Canvas Stage -->
+      <section class="stage-panel" aria-label="Parking lot simulation canvas">
+        <div class="stage-toolbar">
+          <div class="dispatch-bar">
+            <span class="toolbar-title">Driver Finder:</span>
+            <select id="select-vehicle-type" class="select-input compact" aria-label="Vehicle type">
+              <option value="standard">Standard Car</option>
+              <option value="ev">EV (Needs Charger)</option>
+              <option value="accessible">Accessible / Priority</option>
+              <option value="express">Express Short-Stay</option>
+            </select>
+            <button id="btn-dispatch-vip" class="btn btn-accent" type="button">
+              + Dispatch Guided Car
+            </button>
+            <button id="btn-rush-burst" class="btn btn-ghost" type="button" title="Spawn 6 vehicles at once">
+              Rush Burst (+6)
+            </button>
+          </div>
+
+          <div class="legend" aria-label="Spot status legend">
+            <span class="legend-item"><i class="dot dot-free"></i>Free</span>
+            <span class="legend-item"><i class="dot dot-reserved"></i>Reserved</span>
+            <span class="legend-item"><i class="dot dot-occupied"></i>Occupied</span>
+            <span class="legend-item"><i class="dot dot-blocked"></i>Blocked</span>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper" id="canvas-wrapper">
+          <canvas id="sim-canvas" aria-label="Interactive smart parking lot map"></canvas>
+
+          <!-- Floating VIP Guidance Banner -->
+          <div id="vip-banner" class="vip-banner hidden" aria-live="polite">
+            <span class="vip-badge">GUIDED</span>
+            <span id="vip-banner-text">Calculating optimal spot...</span>
+          </div>
+
+          <!-- Hint Bar -->
+          <div class="canvas-hint">
+            Click any <strong>parking spot</strong> to inspect or block/unblock its sensor &bull; Click any <strong>car</strong> to view its route
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Telemetry & Inspector Sidebar -->
+      <aside class="sidebar" aria-label="Live telemetry and controls">
+        <!-- KPI Grid -->
+        <section class="card">
+          <div class="card-header">
+            <h2>Live Metrics</h2>
+            <span id="sim-clock" class="mono badge">00:00</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <span class="kpi-label">Available Spots</span>
+              <span id="kpi-available" class="kpi-value mono accent-green">0 / 0</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Occupancy</span>
+              <span id="kpi-occupancy" class="kpi-value mono">0%</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Avg Search Time</span>
+              <span id="kpi-search-time" class="kpi-value mono accent-cyan">0.0s</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Cars Served</span>
+              <span id="kpi-served" class="kpi-value mono">0</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Traffic Yields</span>
+              <span id="kpi-yields" class="kpi-value mono accent-amber">0</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Collisions</span>
+              <span id="kpi-collisions" class="kpi-value mono accent-green">0</span>
+            </div>
+          </div>
+
+          <!-- Mini Occupancy History Sparkline -->
+          <div class="sparkline-wrap">
+            <div class="sparkline-header">
+              <span>Occupancy Trend</span>
+              <span id="kpi-astar-nodes" class="mono subtle">A* avg: 0 nodes</span>
+              <span id="kpi-co2" class="mono subtle">CO₂ saved: 0g</span>
+            </div>
+            <canvas id="sparkline-canvas" height="48"></canvas>
+          </div>
+        </section>
+
+        <!-- Zone Breakdown -->
+        <section class="card">
+          <div class="card-header">
+            <h2>Zone Availability</h2>
+            <span id="kpi-active-cars" class="mono subtle">0 moving</span>
+          </div>
+          <div id="zone-bars" class="zone-bars"></div>
+        </section>
+
+        <!-- Traffic Controls -->
+        <section class="card">
+          <div class="card-header">
+            <h2>Traffic Parameters</h2>
+          </div>
+          <div class="slider-row">
+            <label for="slider-arrival">Arrival Rate</label>
+            <span id="val-arrival" class="mono">Normal</span>
+          </div>
+          <input id="slider-arrival" type="range" min="0" max="100" value="45" />
+
+          <div class="slider-row">
+            <label for="slider-dwell">Avg Stay Duration</label>
+            <span id="val-dwell" class="mono">18s</span>
+          </div>
+          <input id="slider-dwell" type="range" min="6" max="45" value="18" />
+
+          <label class="toggle-row">
+            <input id="toggle-routes" type="checkbox" checked />
+            <span>Show Active Navigation Routes</span>
+          </label>
+          <label class="toggle-row">
+            <input id="toggle-sensors" type="checkbox" checked />
+            <span>Show IoT Sensor Beams</span>
+          </label>
+          <label class="toggle-row">
+            <input id="toggle-astar" type="checkbox" checked />
+            <span>Show A* Explored Nodes</span>
+          </label>
+          <label class="toggle-row">
+            <input id="toggle-traffic" type="checkbox" checked />
+            <span>Show Intersection Traffic Control</span>
+          </label>
+        </section>
+
+        <!-- Inspector -->
+        <section class="card inspector-card">
+          <div class="card-header">
+            <h2>Inspector</h2>
+            <button id="btn-clear-selection" class="btn-link hidden" type="button">Clear</button>
+          </div>
+          <div id="inspector-body" class="inspector-body">
+            <p class="empty-state">Select a parking bay or vehicle on the map to inspect live sensor telemetry or simulate a sensor fault.</p>
+          </div>
+        </section>
+
+        <!-- Event Log -->
+        <section class="card log-card">
+          <div class="card-header">
+            <h2>System Feed</h2>
+          </div>
+          <ul id="event-log" class="event-log" aria-live="polite"></ul>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
