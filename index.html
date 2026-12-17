@@ -76,6 +76,7 @@
 
           <div class="legend" aria-label="Spot status legend">
             <span class="legend-item"><i class="dot dot-free"></i>Free</span>
+            <span class="legend-item"><i class="dot dot-booked"></i>Booked</span>
             <span class="legend-item"><i class="dot dot-reserved"></i>Reserved</span>
             <span class="legend-item"><i class="dot dot-occupied"></i>Occupied</span>
             <span class="legend-item"><i class="dot dot-blocked"></i>Blocked</span>
@@ -131,6 +132,18 @@
               <span class="kpi-label">Collisions</span>
               <span id="kpi-collisions" class="kpi-value mono accent-green">0</span>
             </div>
+            <div class="kpi">
+              <span class="kpi-label">Total Revenue</span>
+              <span id="kpi-revenue" class="kpi-value mono accent-green">$0.00</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Payments</span>
+              <span id="kpi-payments" class="kpi-value mono">0</span>
+            </div>
+            <div class="kpi kpi-wide">
+              <span class="kpi-label">Average Fee (demo time)</span>
+              <span id="kpi-avg-fee" class="kpi-value mono accent-cyan">$0.00</span>
+            </div>
           </div>
 
           <!-- Mini Occupancy History Sparkline -->
@@ -138,7 +151,7 @@
             <div class="sparkline-header">
               <span>Occupancy Trend</span>
               <span id="kpi-astar-nodes" class="mono subtle">A* avg: 0 nodes</span>
-              <span id="kpi-co2" class="mono subtle">CO₂ saved: 0g</span>
+              <span id="kpi-co2" class="mono subtle">CO₂ emitted: 0g</span>
             </div>
             <canvas id="sparkline-canvas" height="48"></canvas>
           </div>
@@ -151,6 +164,20 @@
             <span id="kpi-active-cars" class="mono subtle">0 moving</span>
           </div>
           <div id="zone-bars" class="zone-bars"></div>
+        </section>
+
+        <!-- Pricing & Revenue -->
+        <section class="card pricing-card">
+          <div class="card-header">
+            <h2>Pricing &amp; Revenue</h2>
+            <span id="surge-badge" class="mono badge surge-base">1.00× Base</span>
+          </div>
+          <div id="pricing-rates" class="pricing-rates"></div>
+          <p class="pricing-note">Accessible never surges &middot; Min 15 demo min &middot; Demo time: 1s = 1 min &middot; Simulated pricing only</p>
+          <div id="receipt-latest" class="receipt-latest">
+            <p class="empty-state">No receipts yet — receipts appear when vehicles exit.</p>
+          </div>
+          <ul id="receipt-list" class="receipt-list" aria-label="Recent parking receipts"></ul>
         </section>
 
         <!-- Traffic Controls -->
@@ -188,6 +215,63 @@
           </label>
         </section>
 
+        <!-- Advance Reservation -->
+        <section class="card reservation-card">
+          <div class="card-header">
+            <h2>Advance Reservation</h2>
+            <span class="subtle">Demo time: 1s = 1 min</span>
+          </div>
+          <div class="res-form">
+            <label class="res-field">
+              <span class="res-label">Number Plate</span>
+              <input
+                id="input-res-plate"
+                class="text-input mono"
+                type="text"
+                placeholder="ABC-123"
+                maxlength="12"
+                autocomplete="off"
+              />
+            </label>
+            <div class="res-row">
+              <label class="res-field">
+                <span class="res-label">Vehicle Type</span>
+                <select id="select-res-type" class="select-input compact">
+                  <option value="standard">Standard</option>
+                  <option value="ev">EV</option>
+                  <option value="accessible">Accessible</option>
+                  <option value="express">Express</option>
+                </select>
+              </label>
+              <label class="res-field">
+                <span class="res-label">Arrival</span>
+                <select id="select-res-arrival" class="select-input compact">
+                  <option value="15">In 15 demo minutes</option>
+                  <option value="30" selected>In 30 demo minutes</option>
+                  <option value="60">In 60 demo minutes</option>
+                </select>
+              </label>
+            </div>
+            <button id="btn-reserve-bay" class="btn btn-primary res-submit-btn" type="button">
+              Reserve Bay
+            </button>
+          </div>
+          <p id="res-message" class="res-message" aria-live="polite"></p>
+          <div id="res-pass-list" class="res-pass-list"></div>
+        </section>
+
+        <!-- Algorithm Experiment -->
+        <section class="card experiment-card">
+          <div class="card-header">
+            <h2>Algorithm Experiment</h2>
+          </div>
+          <p class="experiment-meta">Fixed scenario &middot; Seed 42 &middot; 120 simulation seconds per mode</p>
+          <button id="btn-run-experiment" class="btn btn-accent experiment-run-btn" type="button">
+            Run Algorithm Experiment
+          </button>
+          <p id="experiment-status" class="experiment-status mono" aria-live="polite"></p>
+        </section>
+
         <!-- Inspector -->
         <section class="card inspector-card">
           <div class="card-header">
@@ -208,6 +292,49 @@
         </section>
       </aside>
     </main>
+
+    <!-- Full-Width Algorithm Experiment Results -->
+    <section id="experiment-results" class="experiment-results hidden" aria-label="Algorithm experiment results">
+      <div class="results-header">
+        <div>
+          <h2>Algorithm Experiment Results</h2>
+          <p class="results-subtitle">Fixed scenario &middot; Seed 42 &middot; 120 simulation seconds per mode &middot; Arrival 65 &middot; Dwell 18s &middot; Manhattan A*</p>
+        </div>
+        <button id="btn-export-csv" class="btn btn-primary" type="button" disabled>
+          Export CSV
+        </button>
+      </div>
+      <div class="table-scroll">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>Mode</th>
+              <th>Avg Search Time</th>
+              <th>Avg Search Distance</th>
+              <th>Avg Walk</th>
+              <th>Avg Journey</th>
+              <th>Avg Wait</th>
+              <th>Served</th>
+              <th>Still Searching</th>
+              <th>Turned Away</th>
+              <th>Wrong-Zone Parks</th>
+              <th>Avg A* Nodes</th>
+              <th>Est. CO&#8322; Emitted</th>
+              <th>Collisions</th>
+              <th>Total Revenue</th>
+              <th>Avg Fee</th>
+            </tr>
+          </thead>
+          <tbody id="experiment-results-body"></tbody>
+        </table>
+      </div>
+      <p class="results-note">
+        At low occupancy, Blind Cruise can park quickly by taking the first adjacent bay. Compare served, still-searching, walking distance and wrong-zone parks together; search time alone is not the whole result. Walking time assumes 1.4 m/s.
+      </p>
+      <p class="results-note">
+        Revenue is not highlighted as best because higher revenue does not prove better routing.
+      </p>
+    </section>
   </div>
 
   <script type="module" src="js/main.js"></script>

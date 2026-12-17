@@ -44,8 +44,7 @@ html, body {
 .app-shell {
   display: flex;
   flex-direction: column;
-  height: 100vh;
-  overflow: hidden;
+  min-height: 100vh;
 }
 
 /* Top Bar */
@@ -132,6 +131,12 @@ html, body {
   transform: translateY(1px);
 }
 
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
 .btn-primary {
   background: var(--blue);
   border-color: var(--blue);
@@ -211,8 +216,9 @@ html, body {
 .workspace {
   display: grid;
   grid-template-columns: 1fr 340px;
-  flex: 1;
-  min-height: 0;
+  height: calc(100vh - 61px);
+  min-height: 580px;
+  flex-shrink: 0;
   overflow: hidden;
 }
 
@@ -274,6 +280,7 @@ html, body {
 }
 
 .dot-free { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.dot-booked { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
 .dot-reserved { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
 .dot-occupied { background: var(--red); }
 .dot-blocked { background: var(--gray); }
@@ -419,6 +426,10 @@ html, body {
   font-weight: 700;
 }
 
+.kpi-wide {
+  grid-column: 1 / -1;
+}
+
 .accent-green { color: var(--green); }
 .accent-cyan { color: var(--cyan); }
 .accent-amber { color: var(--amber); }
@@ -555,6 +566,7 @@ input[type="range"] {
 }
 
 .status-free { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+.status-booked { background: rgba(6, 182, 212, 0.2); color: #67e8f9; }
 .status-reserved { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
 .status-occupied { background: rgba(239, 68, 68, 0.18); color: #f87171; }
 .status-blocked { background: rgba(100, 116, 139, 0.25); color: #cbd5e1; }
@@ -590,6 +602,414 @@ input[type="range"] {
 .event-log li.ev-warn { border-left-color: var(--red); color: #fecaca; }
 .event-log li.ev-leave { border-left-color: var(--green); }
 
+/* Pricing & Revenue Sidebar Card */
+.pricing-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pricing-card .card-header {
+  margin-bottom: 0;
+}
+
+.surge-badge,
+.badge.surge-base {
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+}
+
+.badge.surge-active {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: rgba(245, 158, 11, 0.65);
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+.pricing-rates {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11.5px;
+}
+
+.rate-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-elevated);
+  border-radius: 5px;
+  padding: 5px 8px;
+}
+
+.rate-zone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.rate-base {
+  color: var(--text-muted);
+}
+
+.rate-mult {
+  color: var(--text-secondary);
+}
+
+.rate-mult.is-surge {
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+.rate-current {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.pricing-note {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.receipt-latest {
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  border-radius: var(--radius-sm);
+  padding: 8px 9px;
+  font-size: 11.5px;
+}
+
+.receipt-latest-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.receipt-fee {
+  color: #34d399;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.receipt-meta {
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.receipt-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.receipt-list:empty {
+  display: none;
+}
+
+.receipt-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-elevated);
+  border-radius: 5px;
+  padding: 4px 7px;
+  color: var(--text-secondary);
+}
+
+.res-rate-line {
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.res-reassigned {
+  font-size: 10.5px;
+  color: #fbbf24;
+}
+
+/* Advance Reservation Sidebar Card */
+.reservation-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.reservation-card .card-header {
+  margin-bottom: 0;
+}
+
+.res-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.res-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.res-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.res-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.text-input {
+  width: 100%;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 9px;
+  font-size: 12.5px;
+}
+
+.text-input:focus {
+  outline: none;
+  border-color: var(--cyan);
+}
+
+.res-field .select-input {
+  width: 100%;
+  min-width: 0;
+}
+
+.res-submit-btn {
+  width: 100%;
+  font-weight: 600;
+}
+
+.res-message {
+  font-size: 11.5px;
+  line-height: 1.35;
+  min-height: 0;
+}
+
+.res-message:empty {
+  display: none;
+}
+
+.res-message.is-error {
+  color: #fca5a5;
+}
+
+.res-message.is-success {
+  color: #34d399;
+}
+
+.res-pass-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.res-pass-list:empty {
+  display: none;
+}
+
+.res-pass {
+  background: var(--bg-elevated);
+  border: 1px solid rgba(6, 182, 212, 0.45);
+  border-left: 3px solid var(--cyan);
+  border-radius: var(--radius-sm);
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11.5px;
+}
+
+.res-pass-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.res-code {
+  color: #67e8f9;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.res-plate {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 6px;
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.res-pass-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--text-secondary);
+  flex-wrap: wrap;
+}
+
+.res-countdown {
+  color: #fbbf24;
+  font-weight: 600;
+}
+
+.res-pass-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.res-pass-actions .btn {
+  flex: 1 1 auto;
+  padding: 4px 7px;
+  font-size: 11px;
+}
+
+/* Algorithm Experiment Sidebar Card */
+.experiment-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.experiment-card .card-header {
+  margin-bottom: 0;
+}
+
+.experiment-meta {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.experiment-run-btn {
+  width: 100%;
+  font-weight: 600;
+}
+
+.experiment-status {
+  font-size: 11px;
+  color: var(--cyan);
+  min-height: 16px;
+}
+
+.experiment-status.is-error {
+  color: #fca5a5;
+}
+
+/* Full-Width Experiment Results Section */
+.experiment-results {
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border);
+  padding: 18px 20px 24px;
+  flex-shrink: 0;
+}
+
+.results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.results-header h2 {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-primary);
+}
+
+.results-subtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+}
+
+.results-table {
+  width: 100%;
+  min-width: 1260px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.results-table th,
+.results-table td {
+  padding: 10px 12px;
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.results-table th:first-child,
+.results-table td:first-child {
+  text-align: left;
+}
+
+.results-table thead th {
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.results-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.results-table tbody tr:hover {
+  background: rgba(30, 41, 59, 0.55);
+}
+
+.results-table td.mode-cell {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.results-table td.best-metric {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.12);
+  font-weight: 700;
+}
+
+.results-note {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
 @media (max-width: 980px) {
   .app-shell {
     height: auto;
@@ -597,8 +1017,13 @@ input[type="range"] {
   }
   .workspace {
     grid-template-columns: 1fr;
+    height: auto;
+    overflow: visible;
   }
   .canvas-wrapper {
     min-height: 520px;
+  }
+  .experiment-results {
+    padding: 14px 12px 20px;
   }
 }

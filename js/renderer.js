@@ -244,6 +244,7 @@ export class ParkingRenderer {
       // Bay fill
       let fill = 'rgba(15, 23, 42, 0.72)';
       if (spot.status === 'free') fill = 'rgba(16, 185, 129, 0.08)';
+      else if (spot.status === 'booked') fill = `rgba(6, 182, 212, ${0.14 + pulse * 0.08})`;
       else if (spot.status === 'reserved') fill = `rgba(245, 158, 11, ${0.12 + pulse * 0.1})`;
       else if (spot.status === 'occupied') fill = 'rgba(30, 41, 59, 0.9)';
       else if (spot.status === 'blocked') fill = 'rgba(100, 116, 139, 0.24)';
@@ -253,9 +254,11 @@ export class ParkingRenderer {
       ctx.fill();
 
       // Bay outline
-      ctx.lineWidth = isSelected ? 2.2 : 1;
+      ctx.lineWidth = isSelected ? 2.2 : spot.status === 'booked' ? 1.5 : 1;
       ctx.strokeStyle = isSelected
         ? '#38bdf8'
+        : spot.status === 'booked'
+        ? '#06b6d4'
         : spot.status === 'reserved'
         ? '#f59e0b'
         : spot.status === 'blocked'
@@ -294,6 +297,22 @@ export class ParkingRenderer {
         ctx.globalAlpha = 1;
       }
 
+      // Booked marker (keeps bay ID clearly visible)
+      if (spot.status === 'booked') {
+        ctx.save();
+        roundRect(ctx, spot.x + 4, spot.cy - 8, spot.w - 8, 16, 4);
+        ctx.fillStyle = 'rgba(8, 47, 73, 0.88)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.75)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = '#67e8f9';
+        ctx.font = '700 8px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('BOOKED', spot.cx, spot.cy + 3);
+        ctx.restore();
+      }
+
       // Blocked hatch
       if (spot.status === 'blocked') {
         ctx.save();
@@ -311,7 +330,8 @@ export class ParkingRenderer {
       // Overhead IoT Ultrasonic Sensor LED (mounted at back of bay)
       const ledY = spot.faceDir === -1 ? spot.y + spot.h - 7 : spot.y + 7;
       let ledColor = '#10b981';
-      if (spot.status === 'reserved') ledColor = '#f59e0b';
+      if (spot.status === 'booked') ledColor = '#06b6d4';
+      else if (spot.status === 'reserved') ledColor = '#f59e0b';
       else if (spot.status === 'occupied') ledColor = '#ef4444';
       else if (spot.status === 'blocked') ledColor = '#64748b';
 
@@ -319,7 +339,8 @@ export class ParkingRenderer {
         // Subtle ultrasonic sensor beam cone
         ctx.save();
         ctx.fillStyle = ledColor;
-        ctx.globalAlpha = spot.status === 'reserved' ? 0.16 + pulse * 0.12 : 0.09;
+        ctx.globalAlpha =
+          spot.status === 'reserved' || spot.status === 'booked' ? 0.16 + pulse * 0.12 : 0.09;
         ctx.beginPath();
         ctx.arc(spot.cx, ledY, 13, 0, Math.PI * 2);
         ctx.fill();

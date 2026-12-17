@@ -44,6 +44,16 @@ export const ZONES = {
   },
 };
 
+export const PRICING = {
+  minChargeMinutes: 15,
+  surgeThresholds: [
+    { minOccupancyPct: 80, multiplier: 1.5 },
+    { minOccupancyPct: 60, multiplier: 1.25 },
+    { minOccupancyPct: 0, multiplier: 1.0 },
+  ],
+  nonSurgeZones: ['accessible'],
+};
+
 export const VEHICLE_TYPES = {
   standard: {
     id: 'standard',
@@ -121,9 +131,10 @@ export function createParkingSpots() {
         // faceDir: -1 means opens upward to lane above; +1 means opens downward to lane below
         faceDir: blk.faceDir,
         parkAngle: blk.faceDir === -1 ? Math.PI / 2 : -Math.PI / 2,
-        status: 'free', // 'free' | 'reserved' | 'occupied' | 'blocked'
+        status: 'free', // 'free' | 'booked' | 'reserved' | 'occupied' | 'blocked'
         occupantId: null,
         reservedBy: null,
+        reservationId: null,
         distToPlaza,
         distToEntry,
         sensorHealth: 99,
